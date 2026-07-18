@@ -1,434 +1,626 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ChevronRight, Play, Zap, CreditCard, Wallet, ArrowUpRight, ArrowDownRight, ShieldCheck, CheckCircle2, Smartphone, TrendingUp, Activity } from "lucide-react";
+import { 
+  ChevronRight, 
+  Smartphone, 
+  Tv, 
+  Zap, 
+  Wifi, 
+  Car, 
+  Gift, 
+  Wallet, 
+  Percent, 
+  ShieldCheck, 
+  CheckCircle2, 
+  Headphones, 
+  Download, 
+  Lock,
+  TrendingUp,
+  Flame,
+  CreditCard,
+  Bell,
+  Search,
+  QrCode,
+  Home,
+  FileText,
+  BarChart3,
+  HelpCircle
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FadeIn, StaggerContainer, StaggerItem } from "@/components/animations/Motion";
-import { useEffect, useState } from "react";
-
-// For the animated stats
-function Counter({ end, suffix, label }: { end: number, suffix: string, label: string }) {
-  const [count, setCount] = useState(0);
-  
-  useEffect(() => {
-    let startTimestamp: number;
-    const duration = 2000;
-    const step = (timestamp: number) => {
-      if (!startTimestamp) startTimestamp = timestamp;
-      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-      const easeOut = 1 - Math.pow(1 - progress, 4);
-      setCount(Math.floor(easeOut * end));
-      if (progress < 1) window.requestAnimationFrame(step);
-    };
-    window.requestAnimationFrame(step);
-  }, [end]);
-
-  return (
-    <div className="flex flex-col items-center justify-center p-3 md:p-4 text-center">
-      <div className="text-xl md:text-3xl font-extrabold text-slate-800 mb-1">
-        {count.toLocaleString()}{suffix}
-      </div>
-      <div className="text-[9px] md:text-xs font-semibold text-slate-500 uppercase tracking-wider">{label}</div>
-    </div>
-  );
-}
+import { StaggerContainer, StaggerItem } from "@/components/animations/Motion";
+import { useState, useEffect } from "react";
 
 export function Hero() {
+  // Desktop Simulator States
+  const [activeService, setActiveService] = useState<'jio' | 'airtel' | 'dth' | 'electricity'>('jio');
+  const [amount, setAmount] = useState<number>(299);
+
+  // Live Ledger States
+  const [ledger, setLedger] = useState([
+    { id: "TXN40182", service: "Airtel Prepaid", amount: 299, commission: "₹7.48", time: "Just now" },
+    { id: "TXN40181", service: "Jio Prepaid", amount: 666, commission: "₹19.98", time: "2 min ago" },
+    { id: "TXN40180", service: "Dish TV DTH", amount: 450, commission: "₹17.10", time: "5 min ago" },
+    { id: "TXN40179", service: "Electricity (BBPS)", amount: 1250, commission: "₹12.00", time: "8 min ago" },
+  ]);
+
+  useEffect(() => {
+    const services = [
+      { name: "Jio Prepaid", commissionRate: 0.03, isFlat: false },
+      { name: "Airtel Prepaid", commissionRate: 0.025, isFlat: false },
+      { name: "Dish TV DTH", commissionRate: 0.038, isFlat: false },
+      { name: "Electricity (BBPS)", commissionRate: 12.0, isFlat: true },
+      { name: "Vi Prepaid", commissionRate: 0.032, isFlat: false },
+    ];
+    
+    const interval = setInterval(() => {
+      const randomService = services[Math.floor(Math.random() * services.length)];
+      const randomAmount = randomService.isFlat 
+        ? Math.floor(Math.random() * 1500) + 500
+        : Math.floor(Math.random() * 800) + 100;
+        
+      const commVal = randomService.isFlat
+        ? randomService.commissionRate
+        : randomAmount * randomService.commissionRate;
+        
+      const newTx = {
+        id: `TXN${Math.floor(Math.random() * 90000) + 10000}`,
+        service: randomService.name,
+        amount: randomAmount,
+        commission: `₹${commVal.toFixed(2)}`,
+        time: "Just now",
+      };
+
+      setLedger((prev) => {
+        const updated = prev.map((item, idx) => ({
+          ...item,
+          time: idx === 0 ? "1 min ago" : `${idx * 2 + 1} min ago`,
+        }));
+        return [newTx, ...updated.slice(0, 3)];
+      });
+    }, 4500);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // Simulator Commission calculation
+  let commission = 0;
+  let commissionRateText = "";
+  if (activeService === 'jio') {
+    commission = amount * 0.03;
+    commissionRateText = "3.0% B2B Margin";
+  } else if (activeService === 'airtel') {
+    commission = amount * 0.025;
+    commissionRateText = "2.5% B2B Margin";
+  } else if (activeService === 'dth') {
+    commission = amount * 0.038;
+    commissionRateText = "3.8% DTH Margin";
+  } else {
+    commission = 12.00;
+    commissionRateText = "Flat ₹12.00 BBPS Payout";
+  }
+  const netCost = amount - commission;
+
   return (
     <>
-      {/* Mobile Split Wave Hero - Hidden on Desktop */}
-      <section className="md:hidden relative w-full h-auto min-h-screen overflow-hidden flex flex-col bg-slate-50">
-        {/* Split Wave Background */}
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          <div className="relative w-full h-[550px] bg-[#0F172A]">
-            <div className="absolute top-10 right-0 w-48 h-48 bg-blue-500/30 blur-3xl rounded-full" />
-            <div className="absolute top-20 right-10 w-40 h-40 bg-cyan-400/20 blur-3xl rounded-full" />
-            <svg className="absolute -bottom-1 w-full h-12 text-slate-50 fill-current" viewBox="0 0 1440 74" preserveAspectRatio="none">
-              <path d="M0,74 L1440,74 L1440,0 C1080,74 360,74 0,0 Z" />
-            </svg>
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className="relative z-10 w-full px-4 flex flex-col pt-24 pb-12 items-center text-center">
+      {/* Mobile Hero - Viewport < 768px (Redesigned for curved bottom & emerging phone) */}
+      <div className="md:hidden">
+        <section className="relative w-full bg-[#0B132B] pt-24 pb-0 overflow-hidden z-10 flex flex-col items-center">
           
-          <FadeIn>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white/90 text-[10px] font-semibold mb-6 shadow-sm">
-              <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-              Early Access Partner Program
+          {/* Subtle radial glows */}
+          <div className="absolute top-0 right-0 w-48 h-48 bg-blue-500/15 rounded-full blur-3xl z-0 pointer-events-none" />
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-blue-600/20 rounded-full blur-[80px] z-0 pointer-events-none" />
+
+          {/* Text Content Block */}
+          <div className="container mx-auto px-6 relative z-10 text-center flex flex-col items-center">
+            
+            {/* Badge */}
+            <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-blue-200 text-[10px] font-bold uppercase tracking-wider mb-4">
+              Now Onboarding Founding Partners
             </div>
-          </FadeIn>
-          
-          <StaggerContainer className="flex flex-col items-center">
-            <StaggerItem>
-              <h1 className="text-[32px] leading-[1.2] font-extrabold tracking-tight text-white mb-4">
-                The Modern <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-400 to-green-400">
-                  Multi-Recharge
-                </span> <br />
-                Platform
-              </h1>
-            </StaggerItem>
+            
+            {/* Heading */}
+            <h1 className="text-3xl font-black text-white leading-[1.2] mb-3 tracking-tight font-display">
+              Lock In Your Lifetime <br />
+              Commission Margin
+            </h1>
+            
+            {/* Copy */}
+            <p className="text-xs text-slate-300 max-w-[280px] leading-relaxed mb-6 font-sans">
+              Be among the first 100 retailers to join our pre-launch billing engine. Secure early-bird commission rates forever.
+            </p>
 
-            <StaggerItem>
-              <p className="text-[13px] text-slate-300 max-w-[280px] leading-relaxed mb-8 font-medium">
-                Be among the first to experience transparent commissions, instant processing, and dedicated support.
-              </p>
-            </StaggerItem>
-
-            <StaggerItem className="w-full max-w-[280px]">
-              <div className="flex flex-col gap-3 w-full">
-                <Button className="w-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold h-14 shadow-lg shadow-blue-500/25 border border-blue-500/50">
-                  Start Earning Now
-                </Button>
-                <Button variant="outline" className="w-full rounded-full h-14 border-white/20 bg-white/10 text-white font-bold hover:bg-white/20 backdrop-blur-sm shadow-none">
-                  Download App
-                </Button>
-              </div>
-            </StaggerItem>
-          </StaggerContainer>
-
-          {/* Phone Mockup Stacked Below */}
-          <div className="relative mt-12 mb-8 flex justify-center w-full">
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[240px] h-[400px] bg-blue-500/20 blur-[50px] rounded-full pointer-events-none" />
-
-            <motion.div 
-              animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="relative w-[240px] h-[490px] bg-slate-900 rounded-[2rem] shadow-[0_20px_50px_-10px_rgba(0,0,0,0.5)] border-[6px] border-slate-900 overflow-hidden z-10"
-            >
-              <div className="absolute top-0 inset-x-0 h-5 bg-slate-900 rounded-b-[1rem] w-24 mx-auto z-50 flex items-center justify-center">
-                <div className="w-10 h-1 bg-slate-800 rounded-full" />
-              </div>
+            {/* CTAs */}
+            <div className="w-full flex flex-col items-center gap-3 max-w-[250px] mb-8">
+              <Button size="lg" className="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold h-11 shadow-sm transition-all duration-200 uppercase tracking-wider text-[10.5px] border border-blue-600">
+                Apply for Founding Access
+              </Button>
               
-              <div className="absolute top-0 left-0 w-[380px] h-[776px] bg-slate-50 flex flex-col origin-top-left" style={{ transform: 'scale(0.6315)' }}>
-                <div className="bg-gradient-to-b from-blue-600 to-blue-700 pt-16 pb-8 px-6 text-white rounded-b-[2rem] shadow-sm relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full blur-3xl" />
-                  <p className="text-white/80 text-xs font-medium mb-1">Wallet Balance</p>
-                  <h3 className="text-4xl font-extrabold tracking-tight">₹ 45,250.00</h3>
-                  <div className="flex gap-3 mt-6 relative z-10">
-                    <button className="flex-1 bg-white/20 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 backdrop-blur-md">
-                      <ArrowUpRight className="w-4 h-4" /> Add Money
-                    </button>
-                    <button className="flex-1 bg-white/20 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 backdrop-blur-md">
-                      <ArrowDownRight className="w-4 h-4" /> Transfer
-                    </button>
+              <a href="#download" className="text-[10.5px] font-bold text-slate-300 hover:text-white flex items-center gap-0.5 py-1 transition-colors">
+                View Pre-Launch Commissions
+                <ChevronRight className="w-3 h-3" />
+              </a>
+            </div>
+
+          </div>
+
+          {/* Visual Container with SVG Curve at the bottom */}
+          <div className="relative w-full flex justify-center items-end mt-4">
+            
+            {/* White bottom curve transitioning to next section */}
+            <svg className="absolute bottom-0 left-0 w-full h-16 text-white fill-current z-10" viewBox="0 0 1440 100" preserveAspectRatio="none">
+              <path d="M0,80 Q720,20 1440,80 L1440,100 L0,100 Z" />
+            </svg>
+
+            {/* Phone Mockup physically breaking through the curve (z-20) */}
+            <motion.div
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
+              className="relative w-[230px] h-[320px] bg-slate-950 rounded-t-[2.5rem] shadow-[0_-5px_25px_rgba(0,0,0,0.15),0_15px_35px_rgba(0,0,0,0.25)] border-[6px] border-slate-900 border-b-0 overflow-hidden z-20 bottom-[-10px]"
+            >
+              {/* Notch */}
+              <div className="absolute top-0 inset-x-0 h-4 bg-slate-900 w-28 mx-auto rounded-b-lg z-50 flex items-center justify-center">
+                <div className="w-8 h-1 bg-slate-800 rounded-full" />
+              </div>
+
+              {/* App Screen (Brand navy color scheme) */}
+              <div className="w-full h-full bg-[#0B132B] flex flex-col pt-5 text-white">
+                {/* Header */}
+                <div className="px-3.5 py-2.5 flex items-center justify-between border-b border-white/5 bg-[#0B132B]">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-5 h-5 rounded bg-blue-600 flex items-center justify-center text-white text-[9px] font-black">
+                      A1
+                    </div>
+                    <span className="text-[10px] font-extrabold tracking-tight">A1 Recharge</span>
                   </div>
+                  <span className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-[8px] font-bold">SU</span>
                 </div>
 
-                <div className="flex-1 p-6 flex flex-col gap-6 bg-slate-50">
-                  <div>
-                    <h4 className="text-sm font-bold text-slate-800 mb-4">Quick Recharge</h4>
-                    <div className="grid grid-cols-4 gap-3">
+                {/* Content */}
+                <div className="flex-1 p-3 space-y-3 overflow-y-auto">
+                  {/* Balance card */}
+                  <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl flex items-center justify-between">
+                    <div>
+                      <span className="text-[7px] text-slate-400 uppercase tracking-wider block leading-none">Wallet Balance</span>
+                      <span className="text-xs font-black mt-1 block">₹14,580.00</span>
+                    </div>
+                    <span className="text-[8px] bg-emerald-500/20 text-emerald-400 font-extrabold px-1.5 py-0.5 rounded">Active</span>
+                  </div>
+
+                  {/* Services Grid (Mobile, DTH, Electric, FASTag) */}
+                  <div className="space-y-2">
+                    <span className="text-[7.5px] font-bold text-slate-400 uppercase tracking-wider block">Quick Services</span>
+                    <div className="grid grid-cols-4 gap-2">
                       {[
-                        { icon: Smartphone, label: "Mobile", color: "bg-blue-100 text-blue-600 border-blue-200" },
-                        { icon: Zap, label: "Electric", color: "bg-yellow-100 text-yellow-600 border-yellow-200" },
-                        { icon: ShieldCheck, label: "DTH", color: "bg-purple-100 text-purple-600 border-purple-200" },
-                        { icon: CreditCard, label: "Credit", color: "bg-green-100 text-green-600 border-green-200" },
-                        { icon: Wallet, label: "Fastag", color: "bg-orange-100 text-orange-600 border-orange-200" },
-                        { icon: Activity, label: "Broadband", color: "bg-teal-100 text-teal-600 border-teal-200" },
-                        { icon: Zap, label: "Gas", color: "bg-red-100 text-red-600 border-red-200" },
-                        { icon: CreditCard, label: "More", color: "bg-slate-200 text-slate-600 border-slate-300" },
-                      ].map((item, i) => (
-                        <div key={i} className="flex flex-col items-center gap-1.5">
-                          <div className={`w-14 h-14 rounded-[14px] flex items-center justify-center ${item.color} shadow-sm border`}>
-                            <item.icon className="w-6 h-6" />
+                        { icon: Smartphone, label: "Mobile" },
+                        { icon: Tv, label: "DTH" },
+                        { icon: Zap, label: "Electric" },
+                        { icon: Car, label: "FASTag" },
+                      ].map((svc, i) => (
+                        <div key={i} className="flex flex-col items-center">
+                          <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center mb-1">
+                            <svc.icon className="w-4 h-4 text-blue-400" />
                           </div>
-                          <span className="text-[10px] font-semibold text-slate-600">{item.label}</span>
+                          <span className="text-[7.5px] font-bold text-slate-300">{svc.label}</span>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="flex-1 bg-white rounded-[1.25rem] p-5 shadow-sm border border-slate-200 flex flex-col relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50/50 rounded-full blur-2xl" />
-                    <div className="flex justify-between items-center mb-4 relative z-10">
-                      <h4 className="text-xs font-bold text-slate-800">Recent Transactions</h4>
-                      <span className="text-[10px] text-blue-600 font-bold cursor-pointer">View All</span>
-                    </div>
-                    <div className="space-y-4 flex-1 relative z-10">
-                      {[
-                        { title: "Airtel Prepaid", time: "Today, 10:45 AM", amount: "-₹299", color: "text-slate-800" },
-                        { title: "Commission Added", time: "Today, 10:45 AM", amount: "+₹12.50", color: "text-green-600" },
-                        { title: "Jio Postpaid", time: "Yesterday", amount: "-₹799", color: "text-slate-800" },
-                      ].map((tx, i) => (
-                        <div key={i} className="flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center border border-slate-200">
-                              <Smartphone className="w-5 h-5 text-slate-600" />
-                            </div>
-                            <div>
-                              <p className="text-xs font-bold text-slate-800">{tx.title}</p>
-                              <p className="text-[10px] font-medium text-slate-500 mt-0.5">{tx.time}</p>
-                            </div>
-                          </div>
-                          <span className={`text-sm font-extrabold ${tx.color}`}>{tx.amount}</span>
-                        </div>
-                      ))}
+                  {/* Recent success list */}
+                  <div className="space-y-1.5">
+                    <span className="text-[7.5px] font-bold text-slate-400 uppercase tracking-wider block">Live Payouts</span>
+                    <div className="bg-white/5 border border-white/10 p-2 rounded-lg flex items-center justify-between text-[8.5px]">
+                      <div className="flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                        <span className="font-bold">Jio Recharge</span>
+                      </div>
+                      <span className="font-extrabold text-emerald-400">+₹8.97 Comm</span>
                     </div>
                   </div>
                 </div>
               </div>
             </motion.div>
+
+          </div>
+        </section>
+      </div>
+
+      {/* Tablet Hero - Viewports >= 768px and < 1280px (Touched layout nothing, updated copy/no-gradient only) */}
+      <div className="hidden md:block xl:hidden">
+        <section className="relative w-full overflow-hidden bg-gradient-to-b from-blue-50/40 via-white to-white border-b border-slate-100 flex items-center min-h-[85vh] lg:min-h-0 lg:h-[75vh] py-16 lg:py-0">
+          {/* Background patterns */}
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            <div className="absolute top-0 right-0 w-[45%] h-[60%] bg-gradient-to-bl from-blue-100/20 to-cyan-50/10 rounded-full blur-[80px]" />
+            <div className="absolute top-[20%] left-[5%] w-[30%] h-[40%] bg-blue-50/10 rounded-full blur-[60px]" />
+            <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:32px_32px] opacity-[0.25]" />
           </div>
 
-          {/* Bottom Stats Row */}
-          <div className="w-full mt-2 z-30">
-            <div className="w-full bg-white rounded-2xl border border-slate-100 p-4 shadow-lg flex justify-between items-center max-w-[340px] mx-auto">
-              <div className="flex flex-col items-center gap-1"><span className="text-base leading-none">🚀</span><span className="text-[10px] font-extrabold text-slate-700">Fast Setup</span></div>
-              <div className="w-px h-6 bg-slate-100"></div>
-              <div className="flex flex-col items-center gap-1"><span className="text-base leading-none">⚡</span><span className="text-[10px] font-extrabold text-slate-700">Instant</span></div>
-              <div className="w-px h-6 bg-slate-100"></div>
-              <div className="flex flex-col items-center gap-1"><span className="text-base leading-none">🛡</span><span className="text-[10px] font-extrabold text-slate-700">Secure</span></div>
-              <div className="w-px h-6 bg-slate-100"></div>
-              <div className="flex flex-col items-center gap-1"><span className="text-base leading-none">🎧</span><span className="text-[10px] font-extrabold text-slate-700">24×7</span></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Desktop Hero - Hidden on Mobile */}
-      <section className="hidden relative min-h-[95vh] pt-40 pb-32 overflow-visible md:flex flex-row items-start bg-white z-10">
-        
-        {/* Background Elements */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {/* Soft Grid / Dots */}
-          <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:24px_24px] opacity-40" />
-          {/* Mesh Gradients & Glowing Blobs */}
-          <div className="absolute top-0 left-0 w-[800px] h-[800px] bg-blue-100/50 rounded-full blur-[100px] mix-blend-multiply opacity-70" />
-          <div className="absolute top-40 right-0 w-[600px] h-[600px] bg-cyan-100/50 rounded-full blur-[100px] mix-blend-multiply opacity-60" />
-          <div className="absolute bottom-0 left-1/4 w-[700px] h-[700px] bg-green-50/50 rounded-full blur-[100px] mix-blend-multiply opacity-60" />
-        </div>
-        
-        <div className="container mx-auto max-w-7xl px-6 relative z-10 flex-1">
-          {/* Layout: Grid on desktop */}
-          <div className="grid grid-cols-[52%_48%] gap-8 items-start">
-            
-            {/* Left Content */}
-            <div className="w-full text-left z-20 mt-6 pr-6">
-              <FadeIn>
-                {/* Glass Pill Badge */}
-                <div className="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-white/60 backdrop-blur-md border border-blue-200 shadow-sm text-blue-800 font-semibold text-xs mb-8 hover:bg-white transition-colors">
-                  <ShieldCheck className="w-4 h-4 text-blue-600" />
-                  Early Access Partner Program
-                </div>
-              </FadeIn>
+          <div className="container mx-auto max-w-7xl px-4 md:px-6 relative z-10 w-full">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
               
-              <StaggerContainer>
-                <StaggerItem>
-                  <h1 className="text-[68px] xl:text-[76px] leading-[1.1] font-extrabold tracking-tight text-slate-900 mb-6">
-                    The Modern <br />
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-cyan-500 to-green-500 animate-gradient-x">
-                      Multi-Recharge
-                    </span> <br />
-                    Platform
-                  </h1>
-                </StaggerItem>
+              {/* Left Column (Content) */}
+              <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
+                <StaggerContainer>
+                  <StaggerItem>
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-100/50 text-blue-700 text-xs font-semibold mb-6">
+                      <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
+                      Now Onboarding Founding Partners
+                    </div>
+                  </StaggerItem>
+                  
+                  <StaggerItem>
+                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.15] mb-6">
+                      Lock In Your Lifetime <br className="hidden md:inline" />
+                      Commission Margin
+                    </h1>
+                  </StaggerItem>
 
-                <StaggerItem>
-                  <p className="text-lg text-slate-600 mb-10 leading-relaxed max-w-[550px] font-medium">
-                    Be among the first to experience transparent commissions, instant processing, and dedicated support as an early partner with A1 Recharge.
-                  </p>
-                </StaggerItem>
+                  <StaggerItem>
+                    <p className="text-base sm:text-lg text-slate-600 max-w-[580px] leading-relaxed mb-8">
+                      Be among the first 100 retailers to join our pre-launch billing engine. Lock in early-bird commission rates forever and directly influence our product roadmap.
+                    </p>
+                  </StaggerItem>
 
-                <StaggerItem className="flex flex-row justify-start items-center gap-4 mb-12">
-                  <div className="relative group w-auto">
-                    <div className="absolute inset-0 bg-blue-500/40 rounded-full blur-md group-hover:blur-lg transition-all duration-300 opacity-70 group-hover:opacity-100" />
-                    <Button size="lg" className="relative w-auto rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white shadow-lg shadow-blue-500/25 border border-white/20 h-16 px-10 text-lg transition-all duration-300 hover:-translate-y-1 overflow-hidden">
-                      <span className="relative z-10 font-bold">Start Earning Now</span>
-                      <ChevronRight className="relative z-10 ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                      <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out" />
+                  <StaggerItem className="w-full flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start mb-10">
+                    <Button size="lg" className="w-full sm:w-auto rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold h-14 px-8 shadow-md shadow-blue-600/10 transition-all duration-200">
+                      Apply for Founding Access
+                      <ChevronRight className="ml-2 w-5 h-5" />
                     </Button>
-                  </div>
-                  <Button variant="outline" className="w-auto rounded-full h-12 px-6 text-sm border-slate-200 hover:border-slate-300 bg-transparent text-slate-500 font-bold transition-all duration-300 shadow-none">
-                    <Play className="mr-2 w-4 h-4" />
-                    Watch Demo
-                  </Button>
-                </StaggerItem>
+                    <Button variant="outline" size="lg" className="w-full sm:w-auto rounded-xl h-14 px-8 border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold transition-all duration-200">
+                      View Pre-Launch Commissions
+                    </Button>
+                  </StaggerItem>
 
-                {/* Trust Indicators */}
-                <StaggerItem>
-                  <div className="flex flex-wrap justify-start gap-x-6 gap-y-3">
-                    {[
-                      { icon: ShieldCheck, label: "Secure Transactions" },
-                      { icon: Zap, label: "Instant Recharge" },
-                      { icon: CheckCircle2, label: "Reliable Tech" },
-                      { icon: Smartphone, label: "Dedicated Support" }
-                    ].map((item, i) => (
-                      <div key={i} className="flex items-center justify-start gap-2 text-slate-700 bg-transparent p-0 rounded-none">
-                        <item.icon className="w-4 h-4 text-green-500" />
-                        <span className="text-sm font-semibold">{item.label}</span>
+                  {/* Compact Trust Strip */}
+                  <StaggerItem>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-4 gap-x-6 pt-6 border-t border-slate-100 max-w-[620px] w-full text-left">
+                      <div className="flex items-center gap-2.5">
+                        <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0" />
+                        <div>
+                          <p className="text-xs font-bold text-slate-800 leading-none">RBI-Compliant</p>
+                          <p className="text-[10px] text-slate-500 font-medium mt-1">BBPS Processing</p>
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                </StaggerItem>
-              </StaggerContainer>
-            </div>
-
-            {/* Right Content - Phone Mockup & Radial Composition */}
-            <div className="w-full relative h-[800px] flex justify-center items-start mt-6 z-20">
-              {/* Background Glows (Large radial blue & subtle green) */}
-              <div className="absolute top-[40%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-[90px] pointer-events-none" />
-              <div className="absolute top-[30%] right-[10%] w-[250px] h-[250px] bg-green-400/20 rounded-full blur-[70px] pointer-events-none" />
-
-              {/* CSS Phone Mockup */}
-              <motion.div 
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                className="relative w-[370px] h-[760px] bg-slate-900 rounded-[3rem] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.4)] border-[10px] border-slate-900 overflow-hidden z-10 origin-center perspective-1000 rotate-y-[-6deg] rotate-x-[4deg] rotate-[-2deg]"
-              >
-                <div className="absolute top-0 inset-x-0 h-7 bg-slate-900 rounded-b-[1.25rem] w-40 mx-auto z-50 flex items-center justify-center">
-                  <div className="w-14 h-1.5 bg-slate-800 rounded-full" />
-                </div>
+                      <div className="flex items-center gap-2.5">
+                        <TrendingUp className="w-5 h-5 text-blue-600 shrink-0" />
+                        <div>
+                          <p className="text-xs font-bold text-slate-800 leading-none">Locked Margins</p>
+                          <p className="text-[10px] text-slate-500 font-medium mt-1">Founding Member Rates</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <Lock className="w-5 h-5 text-blue-600 shrink-0" />
+                        <div>
+                          <p className="text-xs font-bold text-slate-800 leading-none">Zero Setup Fee</p>
+                          <p className="text-[10px] text-slate-500 font-medium mt-1">Pre-Launch Benefit</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <Headphones className="w-5 h-5 text-blue-600 shrink-0" />
+                        <div>
+                          <p className="text-xs font-bold text-slate-800 leading-none">Direct Support</p>
+                          <p className="text-[10px] text-slate-500 font-medium mt-1">WhatsApp Dev Desk</p>
+                        </div>
+                      </div>
+                    </div>
+                  </StaggerItem>
+                </StaggerContainer>
+              </div>
+              
+              {/* Right Column (Phone Mockup) */}
+              <div className="lg:col-span-5 relative w-full flex justify-center items-center h-[520px] md:h-[580px] lg:h-full">
+                {/* Background Soft Glows */}
+                <div className="absolute w-[300px] h-[300px] bg-blue-500/10 rounded-full blur-[80px] pointer-events-none" />
                 
-                <div className="absolute inset-0 bg-slate-50 overflow-hidden flex flex-col pointer-events-auto origin-top">
-                  <div className="bg-gradient-to-b from-blue-600 to-blue-700 pt-16 pb-8 px-6 text-white rounded-b-[2rem] shadow-sm relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full blur-3xl" />
-                    <p className="text-white/80 text-xs font-medium mb-1">Wallet Balance</p>
-                    <h3 className="text-4xl font-extrabold tracking-tight">₹ 45,250.00</h3>
-                    <div className="flex gap-3 mt-6 relative z-10">
-                      <button className="flex-1 bg-white/20 hover:bg-white/30 transition-colors py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 backdrop-blur-md">
-                        <ArrowUpRight className="w-4 h-4" /> Add Money
-                      </button>
-                      <button className="flex-1 bg-white/20 hover:bg-white/30 transition-colors py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 backdrop-blur-md">
-                        <ArrowDownRight className="w-4 h-4" /> Transfer
-                      </button>
-                    </div>
+                {/* Phone Container */}
+                <motion.div
+                  initial={{ opacity: 0, y: 30, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative w-[300px] sm:w-[320px] h-[480px] sm:h-[520px] bg-slate-950 rounded-[40px] shadow-[0_25px_60px_-15px_rgba(15,23,42,0.12)] border-[8px] border-slate-900 overflow-hidden flex flex-col"
+                >
+                  {/* Notch */}
+                  <div className="absolute top-0 inset-x-0 h-5 bg-slate-900 w-32 mx-auto rounded-b-xl z-50 flex items-center justify-center">
+                    <div className="w-10 h-1 bg-slate-800 rounded-full" />
                   </div>
 
-                  <div className="flex-1 p-6 flex flex-col gap-6 bg-slate-50">
-                    <div>
-                      <h4 className="text-sm font-bold text-slate-800 mb-4">Quick Recharge</h4>
-                      <div className="grid grid-cols-4 gap-3">
-                        {[
-                          { icon: Smartphone, label: "Mobile", color: "bg-blue-100 text-blue-600 border-blue-200" },
-                          { icon: Zap, label: "Electric", color: "bg-yellow-100 text-yellow-600 border-yellow-200" },
-                          { icon: ShieldCheck, label: "DTH", color: "bg-purple-100 text-purple-600 border-purple-200" },
-                          { icon: CreditCard, label: "Credit", color: "bg-green-100 text-green-600 border-green-200" },
-                          { icon: Wallet, label: "Fastag", color: "bg-orange-100 text-orange-600 border-orange-200" },
-                          { icon: Activity, label: "Broadband", color: "bg-teal-100 text-teal-600 border-teal-200" },
-                          { icon: Zap, label: "Gas", color: "bg-red-100 text-red-600 border-red-200" },
-                          { icon: CreditCard, label: "More", color: "bg-slate-200 text-slate-600 border-slate-300" },
-                        ].map((item, i) => (
-                          <div key={i} className="flex flex-col items-center gap-1.5">
-                            <div className={`w-14 h-14 rounded-[14px] flex items-center justify-center ${item.color} shadow-sm border`}>
-                              <item.icon className="w-6 h-6" />
-                            </div>
-                            <span className="text-[10px] font-semibold text-slate-600">{item.label}</span>
+                  {/* App Screen */}
+                  <div className="flex-1 bg-slate-50 flex flex-col pt-6 overflow-hidden">
+                    {/* App Header */}
+                    <div className="bg-white px-4 py-3 flex items-center justify-between border-b border-slate-100">
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-lg bg-blue-600 flex items-center justify-center text-white text-xs font-black">
+                          A1
+                        </div>
+                        <span className="text-xs font-extrabold text-slate-800 tracking-tight">A1 Recharge</span>
+                      </div>
+                      <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 text-[10px] font-bold">
+                        SU
+                      </div>
+                    </div>
+
+                    {/* Main Content Area */}
+                    <div className="flex-1 overflow-y-auto px-3.5 py-4 space-y-4">
+                      
+                      {/* Quick Cards Grid (Wallet & Commission) */}
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex items-center gap-2">
+                          <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+                            <Wallet className="w-4 h-4" />
                           </div>
-                        ))}
+                          <div>
+                            <p className="text-[8px] text-slate-500 font-medium leading-none">Wallet</p>
+                            <p className="text-xs font-bold text-slate-800 mt-0.5">₹14,580.00</p>
+                          </div>
+                        </div>
+                        <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex items-center gap-2">
+                          <div className="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center text-green-600">
+                            <TrendingUp className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <p className="text-[8px] text-slate-500 font-medium leading-none">Earnings</p>
+                            <p className="text-xs font-bold text-slate-800 mt-0.5">₹1,245.50</p>
+                          </div>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="flex-1 bg-white rounded-[1.25rem] p-5 shadow-sm border border-slate-200 flex flex-col relative overflow-hidden">
-                      <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50/50 rounded-full blur-2xl" />
-                      <div className="flex justify-between items-center mb-4 relative z-10">
-                        <h4 className="text-xs font-bold text-slate-800">Recent Transactions</h4>
-                        <span className="text-[10px] text-blue-600 font-bold cursor-pointer">View All</span>
-                      </div>
-                      <div className="space-y-4 flex-1 relative z-10">
-                        {[
-                          { title: "Airtel Prepaid", time: "Today, 10:45 AM", amount: "-₹299", color: "text-slate-800" },
-                          { title: "Commission Added", time: "Today, 10:45 AM", amount: "+₹12.50", color: "text-green-600" },
-                          { title: "Jio Postpaid", time: "Yesterday", amount: "-₹799", color: "text-slate-800" },
-                        ].map((tx, i) => (
-                          <div key={i} className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center border border-slate-200">
-                                <Smartphone className="w-5 h-5 text-slate-600" />
+                      {/* Recharge & Utility Services */}
+                      <div className="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm">
+                        <p className="text-[10px] font-bold text-slate-800 mb-3 tracking-wide uppercase">Recharge & Utilities</p>
+                        <div className="grid grid-cols-3 gap-3">
+                          {[
+                            { icon: Smartphone, label: "Mobile", bg: "bg-blue-50 text-blue-600" },
+                            { icon: Tv, label: "DTH", bg: "bg-purple-50 text-purple-600" },
+                            { icon: Zap, label: "Electricity", bg: "bg-yellow-50 text-yellow-600" },
+                            { icon: Wifi, label: "Broadband", bg: "bg-cyan-50 text-cyan-600" },
+                            { icon: Car, label: "FASTag", bg: "bg-orange-50 text-orange-600" },
+                            { icon: Gift, label: "Gift Cards", bg: "bg-rose-50 text-rose-600" },
+                          ].map((svc, i) => (
+                            <div key={i} className="flex flex-col items-center text-center">
+                              <div className={`w-10 h-10 rounded-xl ${svc.bg} flex items-center justify-center mb-1.5 transition-transform active:scale-95`}>
+                                <svc.icon className="w-5 h-5" />
                               </div>
-                              <div>
-                                <p className="text-xs font-bold text-slate-800">{tx.title}</p>
-                                <p className="text-[10px] font-medium text-slate-500 mt-0.5">{tx.time}</p>
+                              <span className="text-[9px] font-semibold text-slate-700 leading-tight">{svc.label}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Recent Recharges */}
+                      <div className="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm">
+                        <div className="flex justify-between items-center mb-3">
+                          <p className="text-[10px] font-bold text-slate-800 tracking-wide uppercase">Recent Success</p>
+                          <span className="text-[9px] text-blue-600 font-bold">View History</span>
+                        </div>
+                        <div className="space-y-3">
+                          {[
+                            { name: "Jio Prepaid", details: "9876543210 • 1.5GB/day", amount: "₹299", time: "2 min ago" },
+                            { name: "Tata Play DTH", details: "ID: 403810294 • Monthly Pack", amount: "₹350", time: "10 min ago" },
+                            { name: "Airtel Prepaid", details: "9012345678 • Talktime + 1GB", amount: "₹199", time: "25 min ago" },
+                          ].map((rec, i) => (
+                            <div key={i} className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100">
+                                  <CheckCircle2 className="w-4 h-4 text-green-500" />
+                                </div>
+                                <div>
+                                  <p className="text-[10px] font-bold text-slate-800 leading-tight">{rec.name}</p>
+                                  <p className="text-[8px] text-slate-500 font-medium mt-0.5 leading-none">{rec.details}</p>
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-[10px] font-bold text-slate-800 leading-none">{rec.amount}</p>
+                                <p className="text-[7px] text-slate-400 font-semibold mt-0.5">{rec.time}</p>
                               </div>
                             </div>
-                            <span className={`text-sm font-extrabold ${tx.color}`}>{tx.amount}</span>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
                       </div>
+
                     </div>
                   </div>
-                </div>
-              </motion.div>
+                </motion.div>
 
-              {/* Orbiting Floating Cards - Maintaining 24-32px spacing, avoiding edges */}
-              <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-                className="absolute top-[15%] -left-8 bg-white/80 backdrop-blur-xl p-4 rounded-2xl shadow-[0_15px_30px_rgb(0,0,0,0.08)] border border-white z-30 flex items-center gap-3"
-              >
-                <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600 shadow-sm border border-green-200">
-                  <TrendingUp className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Today's Earnings</p>
-                  <div className="flex items-end gap-1.5 mt-0.5">
-                    <h4 className="text-lg font-extrabold text-slate-900">₹1,245</h4>
-                    <span className="inline-block text-[9px] font-extrabold text-green-600 mb-0.5 bg-green-100 px-1 py-0.5 rounded">+18%</span>
+                {/* Overlapping Floating Badges (Only 2) */}
+                <motion.div
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                  className="absolute top-[20%] -left-6 sm:-left-8 bg-white/95 border border-slate-100 p-3 rounded-xl shadow-lg z-30 flex items-center gap-2 max-w-[170px]"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center text-green-600">
+                    <ShieldCheck className="w-4 h-4" />
                   </div>
-                </div>
-              </motion.div>
+                  <div>
+                    <p className="text-[9px] font-bold text-slate-800 leading-tight">RBI-Compliant</p>
+                    <p className="text-[8px] text-slate-500 font-medium">BBPS Processing</p>
+                  </div>
+                </motion.div>
 
-              <motion.div
-                animate={{ y: [0, 10, 0] }}
-                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
-                className="absolute bottom-[25%] -right-1 bg-white/80 backdrop-blur-xl p-5 rounded-2xl shadow-[0_15px_30px_rgb(0,0,0,0.08)] border border-white z-30 flex flex-col gap-1"
-              >
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">Best Commission</p>
-                <h4 className="text-lg font-extrabold text-slate-900">Up To ₹12.5</h4>
-                <p className="text-[10px] font-semibold text-blue-600">Per Recharge</p>
-              </motion.div>
-              
-              <motion.div
-                animate={{ y: [0, -12, 0] }}
-                transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 2.5 }}
-                className="absolute top-[42%] -right-2 bg-white/80 backdrop-blur-xl p-4 rounded-2xl shadow-[0_15px_30px_rgb(0,0,0,0.08)] border border-white z-30 flex items-center gap-2.5"
-              >
-                <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 border border-blue-200">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="text-base font-extrabold text-slate-900">99.99%</h4>
-                  <p className="block text-[9px] font-bold text-slate-500 uppercase tracking-wide">Success Rate</p>
-                </div>
-              </motion.div>
-              
-              <motion.div
-                animate={{ y: [0, 10, 0] }}
-                transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 3.5 }}
-                className="flex absolute bottom-[15%] -left-6 bg-slate-900 p-4 rounded-2xl shadow-[0_15px_30px_rgba(37,99,235,0.15)] border border-slate-700 z-30 items-center gap-2.5 text-white"
-              >
-                <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-white border border-blue-500">
-                  <Activity className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-extrabold text-white">24/7 Active</h4>
-                  <p className="text-[9px] font-medium text-slate-400">System Status</p>
-                </div>
-              </motion.div>
+                <motion.div
+                  animate={{ y: [0, 6, 0] }}
+                  transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                  className="absolute bottom-[20%] -right-4 sm:-right-6 bg-white/95 border border-[#1E40AF]/10 p-3 rounded-xl shadow-lg z-30 flex items-center gap-2 max-w-[170px]"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+                    <Percent className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-[9px] font-bold text-slate-800 leading-tight">Pre-Launch Rates</p>
+                    <p className="text-[8px] text-slate-500 font-medium">Locked margins forever</p>
+                  </div>
+                </motion.div>
 
+              </div>
+              
             </div>
           </div>
-        </div>
+        </section>
+      </div>
+
+      {/* Premium Desktop Hero - Viewports >= 1280px (xl Breakpoint) */}
+      <section className="hidden xl:flex relative w-full h-[78vh] max-h-[820px] bg-[#F8FAFC] border-b border-[#E2E8F0] pt-[72px] items-center overflow-hidden z-10">
         
-        {/* Desktop Bottom Stats */}
-        <div className="absolute bottom-0 left-0 right-0 translate-y-1/2 z-40 px-6 w-full mb-0">
-          <div className="container mx-auto max-w-7xl">
-            <div className="bg-white/80 backdrop-blur-xl border-white shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] rounded-[2rem] p-6 lg:p-8">
-              <div className="grid grid-cols-6 gap-4 border-0 rounded-xl overflow-hidden divide-x divide-slate-100 bg-transparent">
-                <Counter end={10} suffix="+" label="Services Integrated" />
-                <Counter end={0} suffix="" label="Setup Fees" />
-                <Counter end={100} suffix="%" label="Secure Platform" />
-                <Counter end={24} suffix="/7" label="Dedicated Support" />
-                <div className="flex flex-col items-center justify-center p-4 text-center bg-transparent rounded-none shadow-none m-0">
-                  <div className="text-3xl font-extrabold text-slate-800 mb-1">Instant</div>
-                  <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Recharge</div>
+        {/* Subtle grid lines background */}
+        <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1.2px,transparent_1.2px)] [background-size:28px_28px] opacity-[0.25] z-0 pointer-events-none" />
+        
+        {/* Soft Radial Blue Glow Behind Simulator */}
+        <div className="absolute right-[-10%] top-[10%] w-[600px] h-[600px] bg-gradient-to-tr from-blue-600/10 via-indigo-600/8 to-transparent rounded-full blur-[100px] pointer-events-none z-0" />
+
+        <div className="container mx-auto max-w-7xl px-8 relative z-10 grid grid-cols-12 gap-12 items-center">
+          
+          {/* Left Column (Content) */}
+          <div className="col-span-7 text-left flex flex-col items-start pr-8">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-[#E2E8F0] border border-[#CBD5E1] text-[#0B132B] text-xs font-bold uppercase tracking-wider mb-6">
+              Now Onboarding Founding Partners
+            </div>
+
+            <h1 className="text-[52px] xl:text-[58px] font-black font-display text-[#0B132B] leading-[1.1] mb-6 tracking-tight">
+              Lock In Your Lifetime <br />
+              Commission Margin
+            </h1>
+
+            <p className="text-base text-slate-600 max-w-[500px] leading-relaxed mb-10 font-sans">
+              Be among the first 100 retailers to join our pre-launch billing engine. Lock in early-bird commission rates forever and directly influence our product roadmap.
+            </p>
+
+            <div className="flex items-center gap-8">
+              <Button size="lg" className="rounded-lg bg-[#1E40AF] hover:bg-[#152e80] text-white font-bold h-14 px-8 shadow-sm transition-all duration-200 uppercase tracking-wider text-xs border border-[#1E40AF]">
+                Apply for Founding Access
+              </Button>
+              
+              <a href="#download" className="text-sm font-bold text-slate-600 hover:text-[#1E40AF] flex items-center gap-1.5 transition-colors group">
+                View Pre-Launch Commissions
+                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </a>
+            </div>
+          </div>
+
+          {/* Right Column (Simulator & Ledger) */}
+          <div className="col-span-5 relative flex justify-center items-center">
+            {/* The Unified Dashboard Panel */}
+            <div className="w-[430px] bg-white border border-[#E2E8F0] rounded-2xl shadow-[0_20px_50px_rgba(15,23,42,0.03)] overflow-hidden flex flex-col z-10">
+              
+              {/* Simulator Header */}
+              <div className="bg-[#0B132B] px-5 py-4 text-white flex justify-between items-center border-b border-[#0B132B]">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Merchant Tools</h3>
+                  <h4 className="text-sm font-black tracking-tight mt-0.5">B2B Profit Simulator</h4>
                 </div>
-                <div className="flex flex-col items-center justify-center p-4 text-center bg-transparent rounded-none shadow-none m-0">
-                  <div className="text-3xl font-extrabold text-slate-800 mb-1">Best</div>
-                  <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Commission</div>
+                <div className="flex items-center gap-1.5 bg-emerald-950/55 px-2 py-1 rounded border border-emerald-500/30 text-emerald-400 text-[10px] font-bold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                  Pre-Launch Margins
                 </div>
               </div>
+
+              {/* Interactive Area */}
+              <div className="p-5 space-y-5 border-b border-[#E2E8F0]">
+                {/* Service Selection Tabs */}
+                <div>
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">Select Service</label>
+                  <div className="grid grid-cols-4 gap-1 bg-slate-50 p-1 rounded-lg border border-[#E2E8F0]">
+                    {[
+                      { id: "jio", label: "Jio", dot: "bg-blue-600" },
+                      { id: "airtel", label: "Airtel", dot: "bg-red-600" },
+                      { id: "dth", label: "Dish TV", dot: "bg-purple-600" },
+                      { id: "electricity", label: "BBPS Bill", dot: "bg-yellow-600" },
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        onClick={() => setActiveService(tab.id as any)}
+                        className={`py-2 px-1 rounded-md text-[10px] font-bold transition-all flex items-center justify-center gap-1.5 ${
+                          activeService === tab.id
+                            ? "bg-white text-[#0B132B] shadow-sm border border-[#E2E8F0]"
+                            : "text-slate-500 hover:text-[#0B132B] cursor-pointer"
+                        }`}
+                      >
+                        <span className={`w-1.5 h-1.5 rounded-full ${tab.dot}`} />
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Amount Slider */}
+                <div>
+                  <div className="flex justify-between items-center mb-2">
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Transaction Amount</label>
+                    <span className="text-sm font-black text-[#0B132B] font-mono">₹{amount}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="100"
+                    max="1000"
+                    step="10"
+                    value={amount}
+                    onChange={(e) => setAmount(Number(e.target.value))}
+                    className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-[#1E40AF] border border-[#E2E8F0]"
+                  />
+                  <div className="flex justify-between text-[9px] font-bold text-slate-400 mt-1 font-mono">
+                    <span>₹100</span>
+                    <span>₹500</span>
+                    <span>₹1000</span>
+                  </div>
+                </div>
+
+                {/* Calculation Earnings Card */}
+                <div className="bg-[#F8FAFC] border border-[#E2E8F0] p-4 rounded-xl grid grid-cols-2 gap-4">
+                  <div>
+                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Your Commission</span>
+                    <span className="text-lg font-black text-emerald-600 mt-1 block font-mono">
+                      +₹{commission.toFixed(2)}
+                    </span>
+                    <span className="text-[8px] text-slate-500 font-semibold block mt-0.5">
+                      {commissionRateText}
+                    </span>
+                  </div>
+                  <div className="border-l border-[#E2E8F0] pl-4">
+                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Net Wallet Cost</span>
+                    <span className="text-lg font-black text-slate-800 mt-1 block font-mono">
+                      ₹{netCost.toFixed(2)}
+                    </span>
+                    <span className="text-[8px] text-slate-500 font-semibold block mt-0.5">
+                      Instant Payout
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Receipt Ledger Header */}
+              <div className="bg-slate-50/50 px-5 py-2.5 flex justify-between items-center border-b border-[#E2E8F0]">
+                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Live Successful Receipts</span>
+                <span className="text-[8px] bg-emerald-100 text-emerald-800 font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider">
+                  RBI-Compliant BBPS
+                </span>
+              </div>
+
+              {/* Ledger Receipts List */}
+              <div className="p-4 bg-white max-h-[160px] overflow-hidden flex flex-col gap-2 relative">
+                {ledger.map((item) => (
+                  <div key={item.id} className="flex justify-between items-center text-xs border border-dashed border-[#E2E8F0] p-2.5 rounded-lg bg-slate-50/30">
+                    <div className="flex items-center gap-2">
+                      <div className="w-5 h-5 rounded-full bg-emerald-50 flex items-center justify-center border border-emerald-100">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-bold text-[#0B132B]">{item.service}</span>
+                          <span className="text-[8px] text-slate-400 font-mono">#{item.id}</span>
+                        </div>
+                        <span className="text-[9px] text-slate-400 font-semibold leading-none">{item.time}</span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <span className="font-extrabold text-[#0B132B] font-mono block text-[11px]">₹{item.amount}</span>
+                      <span className="text-[9.5px] text-emerald-600 font-bold font-mono block">+{item.commission} Profit</span>
+                    </div>
+                  </div>
+                ))}
+                {/* Subtle fade overlay at the bottom */}
+                <div className="absolute bottom-0 inset-x-0 h-8 bg-gradient-to-t from-white to-transparent pointer-events-none" />
+              </div>
+
             </div>
           </div>
         </div>

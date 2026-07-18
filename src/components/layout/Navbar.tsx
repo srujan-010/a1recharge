@@ -46,7 +46,7 @@ export function Navbar() {
         scrolled 
           ? "bg-white/90 backdrop-blur-xl border-slate-200/50 shadow-md" 
           : pathname === "/"
-          ? "bg-transparent border-transparent md:bg-white/85 md:backdrop-blur-xl md:border-slate-200/50 md:shadow-sm"
+          ? "bg-white border-slate-200/50 shadow-sm md:bg-white/85 md:backdrop-blur-xl md:border-slate-200/50 md:shadow-sm"
           : "bg-white/85 backdrop-blur-xl border-slate-200/50 shadow-sm"
       }`}
     >
@@ -56,7 +56,7 @@ export function Navbar() {
           <Link href="/" className="group">
             <Logo 
               variant="header" 
-              textClassName={pathname === "/" && !scrolled ? "text-white md:text-slate-900" : "text-slate-900"} 
+              textClassName="text-slate-900" 
               className="group-hover:opacity-90 transition-opacity" 
             />
           </Link>
@@ -132,10 +132,11 @@ export function Navbar() {
         {/* Mobile Menu Toggle */}
         <div className="lg:hidden flex justify-end">
           <button
-            className={`p-2 rounded-full transition-colors ${pathname === "/" && !scrolled ? "text-white hover:bg-white/10" : "text-slate-800 hover:bg-slate-100"}`}
+            className="w-11 h-11 flex items-center justify-center rounded-full transition-colors text-slate-800 hover:bg-slate-100 focus:outline-none"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle menu"
           >
-            {mobileMenuOpen ? <X /> : <Menu />}
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
       </div>
