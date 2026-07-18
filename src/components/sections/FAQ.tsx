@@ -63,7 +63,7 @@ export function FAQ() {
           
           <div>
             <SlideUp>
-              <Accordion type="single" collapsible className="w-full space-y-3 md:space-y-4">
+              <Accordion className="w-full space-y-3 md:space-y-4">
                 {FAQS.map((faq, i) => (
                   <AccordionItem key={i} value={`item-${i}`} className="bg-white border border-slate-100 rounded-2xl px-4 md:px-6 data-[state=open]:border-primary/20 data-[state=open]:shadow-md transition-all">
                     <AccordionTrigger className="text-left font-semibold text-slate-800 hover:text-primary py-4 md:py-6 text-sm md:text-lg">
