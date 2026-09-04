@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import { PremiumLegalLayout } from "@/components/layout/PremiumLegalLayout";
 import { LegalSection } from "@/components/ui/legal/LegalSection";
 import { IconList } from "@/components/ui/legal/IconList";
@@ -129,13 +130,25 @@ export default function PrivacyPolicyPage() {
 
       <LegalSection id="user-rights" number="09" title="User Rights">
         <p>
-          Depending on applicable laws, you may have the right to access, correct, or request the deletion of your personal data. You may also opt-out of receiving promotional communications at any time. To exercise these rights, please contact our support team.
+          Depending on applicable laws, you may have the right to access, correct, or request the deletion of your personal data. You may also opt-out of receiving promotional communications at any time.
+        </p>
+        <p className="mt-3">
+          To submit an official account deletion request and review the full details of what personal data is erased versus financial records retained under Indian regulatory compliance, please visit our dedicated{" "}
+          <Link href="/delete-account" className="text-blue-600 font-semibold hover:underline">
+            Account Deletion &amp; Data Retention Page
+          </Link>.
         </p>
       </LegalSection>
 
       <LegalSection id="data-retention" number="10" title="Data Retention">
         <p>
           We retain your personal and transaction data for as long as your account is active, or as long as necessary to fulfill the purposes outlined in this policy, comply with our legal and regulatory obligations, resolve disputes, and enforce our agreements.
+        </p>
+        <p className="mt-3">
+          Pursuant to statutory obligations (including RBI Master Directions, PMLA 2002, and Indian GST/Income Tax laws), financial ledgers, wallet transactions, and commission records are retained in secure, access-restricted archival storage for the mandated statutory retention period even after personal account credentials are purged. Detailed terms are documented in our{" "}
+          <Link href="/delete-account" className="text-blue-600 font-semibold hover:underline">
+            Data Retention &amp; Deletion Schedule
+          </Link>.
         </p>
       </LegalSection>
 

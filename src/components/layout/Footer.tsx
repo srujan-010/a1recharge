@@ -82,6 +82,7 @@ export function Footer() {
                     { name: 'Terms & Conditions', href: '/terms-and-conditions' },
                     { name: 'Privacy Policy', href: '/privacy-policy' },
                     { name: 'Refund Policy', href: '/refund-policy' },
+                    { name: 'Delete Account', href: '/delete-account' },
                   ].map((link) => (
                     <li key={link.name}>
                       <Link href={link.href} className="text-sm text-slate-500 hover:text-primary transition-colors">{link.name}</Link>
@@ -138,6 +139,7 @@ export function Footer() {
                     { name: 'Terms & Conditions', href: '/terms-and-conditions' },
                     { name: 'Privacy Policy', href: '/privacy-policy' },
                     { name: 'Refund Policy', href: '/refund-policy' },
+                    { name: 'Delete Account', href: '/delete-account' },
                   ].map((link) => (
                     <li key={link.name}>
                       <Link href={link.href} className="text-[13px] text-slate-500 hover:text-primary transition-colors block">{link.name}</Link>

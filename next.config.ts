@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   // Allow ngrok tunnels to connect to the dev server and establish HMR WebSockets
   allowedDevOrigins: [
+    "127.0.0.1",
+    "localhost",
     "https://*.ngrok-free.dev",
     "https://*.ngrok.app",
     "*.ngrok-free.dev",
